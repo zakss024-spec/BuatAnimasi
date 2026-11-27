@@ -65,6 +65,9 @@ create trigger on_auth_user_created_buatanimasi
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
+-- The trigger invokes this function; it is not intended as a callable API.
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.generation_jobs enable row level security;
 alter table public.credit_ledger enable row level security;
