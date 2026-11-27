@@ -43,3 +43,13 @@ Open http://localhost:3000.
 6. Add MP4 export and generation history.
 
 Keep provider API keys only in server-side environment variables, never in browser code.
+
+
+## ElevenLabs narration
+The server-side narration integration is scaffolded:
+- `GET /api/narration/voices` returns the connected workspace's available voice names and IDs.
+- `POST /api/narration` accepts `{ "text": "...", "voiceId": "..." }` and returns MP3 audio.
+- The default model is `eleven_multilingual_v2`; a selected voice ID may be supplied per request or through `ELEVENLABS_DEFAULT_VOICE_ID`.
+- Configure `ELEVENLABS_API_KEY` and optionally `ELEVENLABS_DEFAULT_VOICE_ID` as server-only environment variables in the deployment platform. Never use a `NEXT_PUBLIC_` prefix for secrets.
+
+The ElevenLabs ChatGPT connection is separate from the website's server credentials. It can be used inside ChatGPT, but the deployed website needs its own API key configured securely. The narration endpoints are not yet connected to the animation render pipeline; they provide the backend foundation for that next step.
