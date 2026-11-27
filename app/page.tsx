@@ -17,10 +17,31 @@ export default function Home() {
   const [duration, setDuration] = useState("15 detik");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  function generate() {
-    if (!prompt.trim()) { setNotice("Tulis cerita atau prompt dulu."); return; }
-    setBusy(true); setNotice("Antarmuka siap. Mesin generasi video belum dikonfigurasi; belum ada video yang dibuat atau kredit yang dipotong.");
-    window.setTimeout(() => setBusy(false), 500);
+  async function generate() {
+    if (prompt.trim().length < 12) { setNotice("Prompt minimal 12 karakter."); return; }
+    setBusy(true); setNotice("Memeriksa kesiapan mesin generasi...");
+    try {
+      const response = await fetch("/api/generations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt,
+          style: style === "Blocky 3D" ? "blocky-3d" : style === "Simple 3D" ? "simple-3d" : style === "Cute Cartoon" ? "cute-cartoon" : "low-poly",
+          aspectRatio: ratio,
+          durationSeconds: Number.parseInt(duration, 10),
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setNotice(result.message || "Generate belum tersedia.");
+        return;
+      }
+      setNotice("Pekerjaan diterima: " + result.job.id);
+    } catch {
+      setNotice("Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return <main className="shell">
