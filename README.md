@@ -13,7 +13,14 @@ AI-powered text-to-3D cartoon animation web app. The initial commit establishes 
 ## Current implementation status
 The current app contains a responsive dark studio interface, prompt entry, visual-style selection, aspect-ratio and duration controls, example prompts, a demo scene illustration, and a clearly marked output placeholder.
 
-**Video generation is not connected yet.** The interface does not pretend to render a video or deduct credits. A genuine generation provider and backend must be integrated before Generate can create downloadable MP4 files.
+**Video generation is not connected yet.** The interface now calls `POST /api/generations`; until a real provider adapter is configured, the API returns `503 PROVIDER_NOT_CONFIGURED` and does not deduct credits or pretend a render has started.
+
+## Backend foundation added
+- `POST /api/generations` validates prompt length, style, aspect ratio and duration.
+- `lib/animation-provider.ts` defines a vendor-neutral provider interface. It intentionally returns no provider until a real service is selected.
+- `supabase/migrations/0001_accounts_credits_jobs.sql` creates profiles, generation jobs, a credit ledger, signup grant of five credits, and row-level security. Client-side users cannot directly edit their role or credit balance.
+- `.env.example` documents server-side configuration placeholders. Never expose the Supabase service-role key or provider secret in browser code.
+- `.github/workflows/ci.yml` runs TypeScript validation and a production build on pushes and pull requests.
 
 ## Stack
 - Next.js 15 + React 19 + TypeScript
